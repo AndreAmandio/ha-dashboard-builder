@@ -1,12 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService, type Dashboard } from '../core/api.service';
 import { DASHBOARD_FIELDS } from './form-config';
 
 @Component({
   selector: 'app-dashboards',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   template: `
     <form (ngSubmit)="create()">
       @for (f of fields; track f.key) {
@@ -22,6 +23,7 @@ import { DASHBOARD_FIELDS } from './form-config';
     <ul class="dashboards">
       @for (d of dashboards(); track d.id) {
         <li><span>{{ d.title }}</span> <small>{{ d.slug }}</small>
+          <a class="edit" [routerLink]="['/editor', d.id]">Edit</a>
           <button type="button" class="delete" (click)="remove(d)">Delete</button></li>
       } @empty { <li class="empty">No dashboards yet</li> }
     </ul>`,

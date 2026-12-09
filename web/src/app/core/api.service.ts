@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import type { DashboardModel } from '../editor/model';
 
 export interface HaEntity { entity_id: string; name?: string | null; original_name?: string | null; area_id?: string | null; [k: string]: unknown }
 export interface HaArea { area_id: string; name: string }
@@ -15,5 +16,8 @@ export class ApiService {
   areas(): Observable<HaArea[]> { return this.http.get<HaArea[]>('api/areas'); }
   dashboards(): Observable<Dashboard[]> { return this.http.get<Dashboard[]>('api/dashboards'); }
   createDashboard(d: NewDashboard): Observable<Dashboard> { return this.http.post<Dashboard>('api/dashboards', d); }
+  getDashboard(id: string): Observable<DashboardModel> { return this.http.get<DashboardModel>(`api/dashboards/${encodeURIComponent(id)}`); }
+  saveDashboard(d: DashboardModel): Observable<DashboardModel> { return this.http.put<DashboardModel>(`api/dashboards/${encodeURIComponent(d.id)}`, d); }
+  publish(id: string): Observable<unknown> { return this.http.post(`api/dashboards/${encodeURIComponent(id)}/publish`, {}); }
   deleteDashboard(id: string): Observable<void> { return this.http.delete<void>(`api/dashboards/${encodeURIComponent(id)}`); }
 }
