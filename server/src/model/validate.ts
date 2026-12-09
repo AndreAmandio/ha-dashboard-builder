@@ -1,4 +1,5 @@
 import type { Dashboard, ValidationResult } from './types.js';
+import { GLASS_PRESETS } from '../lovelace/presets.js';
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TYPES = ['button', 'entity', 'light', 'climate', 'raw'];
 export function validateDashboard(d: Dashboard): ValidationResult {
@@ -7,6 +8,15 @@ export function validateDashboard(d: Dashboard): ValidationResult {
   if (!d.id) errors.push('id required');
   if (typeof d.slug !== 'string' || !SLUG.test(d.slug)) errors.push(`invalid slug: ${d.slug}`);
   if (!d.title) errors.push('title required');
+  if (d.theme !== undefined) {
+    const t = d.theme as unknown as Record<string, unknown>;
+    if (!t || typeof t !== 'object' || Array.isArray(t)) errors.push('theme must be an object');
+    else {
+      if (t.preset !== undefined && (typeof t.preset !== 'string' || !GLASS_PRESETS[t.preset])) errors.push(`invalid theme preset: ${String(t.preset)}`);
+      for (const k of ['background', 'accent', 'font']) if (t[k] !== undefined && (typeof t[k] !== 'string' || /[;{}]/.test(t[k] as string))) errors.push(`invalid theme ${k}`);
+      for (const k of ['blur', 'radius']) if (t[k] !== undefined && (typeof t[k] !== 'number' || !(t[k] as number >= 0) || (t[k] as number) > 200)) errors.push(`invalid theme ${k}`);
+    }
+  }
   const ids = new Set<string>();
   const chk = (id: string, what: string) => {
     if (!id) errors.push(`${what} id required`);

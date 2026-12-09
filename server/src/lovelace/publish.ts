@@ -2,7 +2,7 @@ import type { Db } from '../db/db.js';
 import { HaAuthError, type HaClient } from '../ha/client.js';
 import type { Dashboard } from '../model/types.js';
 import { generateLovelace } from './generate.js';
-import { GLASS_PRESETS, type GlassPreset } from './presets.js';
+import { resolvePreset, type GlassPreset } from './presets.js';
 
 export class HaUnavailableError extends Error {
   constructor(msg = 'Home Assistant is unavailable') { super(msg); this.name = 'HaUnavailableError'; }
@@ -25,7 +25,7 @@ async function ha_<T>(fn: () => Promise<T>): Promise<T> {
 
 export async function publish(ha: HaClient, d: Dashboard, deps: PublishDeps): Promise<{ backupId: number }> {
   const urlPath = managedUrlPath(d);
-  const preset = deps.preset ?? GLASS_PRESETS['glass-dark'];
+  const preset = deps.preset ?? resolvePreset(d.theme);
   const config = generateLovelace(d, preset, deps.knownEntities);
 
   const list = await ha_(() => ha.call<HaDashboardEntry[]>('lovelace/dashboards/list'));

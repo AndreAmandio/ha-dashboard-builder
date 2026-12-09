@@ -1,5 +1,5 @@
 import type { Action, Card, Dashboard } from '../model/types.js';
-import type { GlassPreset } from './presets.js';
+import { resolvePreset, type GlassPreset } from './presets.js';
 
 export interface LovelaceConfig { title: string; views: Array<Record<string, unknown>> }
 type Out = Record<string, unknown>;
@@ -15,7 +15,7 @@ function actionOut(a: Action): Out {
 }
 
 function glass(p: GlassPreset, extra?: string): Out {
-  return { style: `ha-card {\n  background: ${p.background};\n  backdrop-filter: blur(${p.blur}px);\n  -webkit-backdrop-filter: blur(${p.blur}px);\n  border-radius: ${p.radius}px;\n  border: ${p.border};\n  color: ${p.color};\n}${extra ? '\n' + extra : ''}` };
+  return { style: `ha-card {\n  background: ${p.background};\n  backdrop-filter: blur(${p.blur}px);\n  -webkit-backdrop-filter: blur(${p.blur}px);\n  border-radius: ${p.radius}px;\n  border: ${p.border};\n  color: ${p.color};${p.accent ? `\n  --primary-color: ${p.accent};\n  --rgb-primary-color: ${p.accent};` : ''}${p.font ? `\n  font-family: ${p.font};` : ''}\n}${extra ? '\n' + extra : ''}` };
 }
 
 function genCard(c: Card, p: GlassPreset, known?: Set<string>): Out {
@@ -42,7 +42,8 @@ function genCard(c: Card, p: GlassPreset, known?: Set<string>): Out {
   return out;
 }
 
-export function generateLovelace(d: Dashboard, preset: GlassPreset, knownEntities?: Set<string>): LovelaceConfig {
+export function generateLovelace(d: Dashboard, basePreset: GlassPreset, knownEntities?: Set<string>): LovelaceConfig {
+  const preset = resolvePreset(d.theme, basePreset);
   return {
     title: d.title,
     views: d.views.map((v) => ({
