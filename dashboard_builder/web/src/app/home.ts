@@ -9,12 +9,17 @@ import { EntityPicker } from './entities/entity-picker';
   selector: 'app-home',
   imports: [Dashboards, EntityPicker, Templates],
   template: `
-    <section><h2>Dashboards</h2><app-dashboards /></section>
-    <section><app-templates (created)="open($event.id)" /></section>
-    <section><h2>Entities</h2>
-      <app-entity-picker [entities]="entities()" [areas]="areas()" (picked)="selected.set($event)" />
-      @if (selected()) { <p>Selected: {{ selected() }}</p> }
-    </section>`,
+    <main class="page">
+      <section><app-dashboards /></section>
+      <section><app-templates (created)="open($event.id)" /></section>
+      <section>
+        <div class="section-head"><div><h2>Entidades</h2><p>Explore as entidades do Home Assistant disponíveis para os seus cartões.</p></div></div>
+        <div class="card">
+          <app-entity-picker [entities]="entities()" [areas]="areas()" (picked)="selected.set($event)" />
+          @if (selected()) { <p class="pick-selected" style="margin-top:10px">Selecionada: <code>{{ selected() }}</code></p> }
+        </div>
+      </section>
+    </main>`,
 })
 export class Home {
   private api = inject(ApiService);

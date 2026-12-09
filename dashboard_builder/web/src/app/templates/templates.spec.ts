@@ -18,7 +18,7 @@ function setup() {
 describe('Templates', () => {
   it('instantiates a template', () => {
     const { f, http, created, el } = setup();
-    expect(el.textContent).toContain('Novo a partir de template');
+    expect(el.textContent).toContain('Templates');
     (el.querySelector('.use-template') as HTMLButtonElement).click();
     const r = http.expectOne('api/templates/sala/instantiate');
     expect(r.request.method).toBe('POST');

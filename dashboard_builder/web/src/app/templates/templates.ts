@@ -11,27 +11,34 @@ export function uniqueSlug(base: string, taken: Set<string>): string {
   selector: 'app-templates',
   template: `
     <section class="templates">
-      <h3>Novo a partir de template</h3>
-      <ul>
+      <div class="section-head"><div><h2>Templates</h2><p>Comece com um ponto de partida pronto a usar.</p></div></div>
+      <ul class="cards-grid">
         @for (t of templates(); track t.name) {
-          <li><span>{{ t.title }}</span>
-            <button type="button" class="use-template" (click)="useTemplate(t)">Usar</button></li>
-        } @empty { <li class="empty">Sem templates</li> }
+          <li class="card">
+            <div class="item-title">{{ t.title }}</div>
+            <div class="chips" style="margin-top:6px"><span class="chip static">{{ t.builtin ? 'Incluído' : 'Meu template' }}</span></div>
+            <div class="actions"><button type="button" class="btn btn-primary use-template" (click)="useTemplate(t)">Usar</button></div>
+          </li>
+        } @empty { <li class="empty">Sem templates disponíveis. Guarde um dashboard como template para o reutilizar.</li> }
       </ul>
     </section>
-    <section class="ha-import">
-      <h3>Importar do HA</h3>
-      <button type="button" class="load-ha" (click)="loadHa()">Importar do HA</button>
+    <section class="ha-import" style="margin-top:24px">
+      <div class="section-head">
+        <div><h2>Importar do HA</h2><p>Copia um dashboard Lovelace existente (só leitura no Home Assistant).</p></div>
+        <button type="button" class="btn load-ha" (click)="loadHa()">{{ haList() === null ? 'Procurar dashboards' : 'Atualizar lista' }}</button>
+      </div>
       @if (haList() !== null) {
-        <ul class="ha-list">
+        <ul class="ha-list card-list">
           @for (d of haList()!; track d.url_path) {
-            <li><span>{{ d.title }}</span>
-              <button type="button" class="import" (click)="importDashboard(d)">Importar</button></li>
-          } @empty { <li class="empty">Nenhum dashboard encontrado</li> }
+            <li class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+              <div style="min-width:0"><div class="item-title">{{ d.title }}</div><div class="slug">{{ d.url_path ?? 'lovelace' }}</div></div>
+              <button type="button" class="btn import" (click)="importDashboard(d)">Importar</button>
+            </li>
+          } @empty { <li class="empty">Nenhum dashboard encontrado no Home Assistant.</li> }
         </ul>
       }
     </section>
-    @if (error()) { <p class="error">{{ error() }}</p> }`,
+    @if (error()) { <p class="toast error error-msg" role="alert" (click)="error.set('')">{{ error() }}</p> }`,
 })
 export class Templates {
   private api = inject(ApiService);
