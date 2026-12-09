@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { validateDashboard } from '../model/validate.js';
 import type { Dashboard } from '../model/types.js';
 import { importLovelace } from '../lovelace/import.js';
+import { builtinTemplates, instantiate, slugify, uniqueSlug } from '../templates/templates.js';
 import { publish, HaUnavailableError, UnmanagedDashboardError } from '../lovelace/publish.js';
 
 export function registerRoutes(app: FastifyInstance, ha: Pick<HaClient, 'getEntities'> & Partial<HaClient>, db?: Db) {
@@ -21,6 +22,15 @@ export function registerRoutes(app: FastifyInstance, ha: Pick<HaClient, 'getEnti
     try {
       const cfg = await ha.call<any>('lovelace/config', { url_path: urlPath === 'lovelace' ? null : urlPath, force: false });
       return importLovelace(cfg);
+    } catch (e) {
+      return reply.code(502).send({ error: (e as Error).message });
+    }
+  });
+  app.get('/api/lovelace-dashboards', async (_req, reply) => {
+    if (!ha.call) return reply.code(503).send({ error: 'HA unavailable' });
+    try {
+      const list = await ha.call<any[]>('lovelace/dashboards/list');
+      return [{ url_path: null, title: 'Overview', mode: 'storage' }, ...(list ?? []).filter(d => d.url_path)].map(d => ({ url_path: d.url_path ?? null, title: d.title ?? d.url_path ?? 'Overview', mode: d.mode }));
     } catch (e) {
       return reply.code(502).send({ error: (e as Error).message });
     }
@@ -63,5 +73,32 @@ export function registerRoutes(app: FastifyInstance, ha: Pick<HaClient, 'getEnti
     if (!repo.get(req.params.id)) return reply.code(404).send({ error: 'dashboard not found' });
     repo.delete(req.params.id);
     return reply.code(204).send();
+  });
+  const customTemplates = () => db.prepare('SELECT name, title, data FROM templates ORDER BY title').all() as { name: string; title: string; data: string }[];
+  const findTemplate = (name: string): Dashboard | undefined => {
+    const r = db.prepare('SELECT data FROM templates WHERE name = ?').get(name) as { data: string } | undefined;
+    return r ? JSON.parse(r.data) : builtinTemplates()[name];
+  };
+  app.get('/api/templates', async () => [
+    ...Object.entries(builtinTemplates()).map(([name, t]) => ({ name, title: t.title, builtin: true })),
+    ...customTemplates().map(t => ({ name: t.name, title: t.title, builtin: false })),
+  ]);
+  app.post<{ Params: { name: string }; Body: { title?: string } }>('/api/templates/:name/instantiate', async (req, reply) => {
+    const t = findTemplate(req.params.name);
+    if (!t) return reply.code(404).send({ error: 'template not found' });
+    const d = instantiate(t, new Set(repo.list().map(x => x.slug)), req.body?.title);
+    const r = save(d, reply);
+    if (r === d) reply.code(201);
+    return r;
+  });
+  app.post<{ Body: { dashboardId?: string; title?: string } }>('/api/templates', async (req, reply) => {
+    const d = req.body?.dashboardId ? repo.get(req.body.dashboardId) : undefined;
+    if (!d) return reply.code(404).send({ error: 'dashboard not found' });
+    const title = req.body?.title || d.title;
+    const taken = new Set([...Object.keys(builtinTemplates()), ...customTemplates().map(t => t.name)]);
+    const name = uniqueSlug(slugify(title), taken);
+    const data = { ...d, title, slug: name };
+    db.prepare('INSERT INTO templates(name, title, data) VALUES (?, ?, ?)').run(name, title, JSON.stringify(data));
+    return reply.code(201).send({ name, title, builtin: false });
   });
 }

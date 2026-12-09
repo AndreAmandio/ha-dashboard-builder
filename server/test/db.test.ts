@@ -5,9 +5,9 @@ const d = (id: string, slug: string): Dashboard => ({ id, slug, title: slug, vie
 describe('db', () => {
   it('runs migrations once and records version', () => {
     const db = openDb(':memory:');
-    expect(db.prepare('SELECT version FROM schema_version').all()).toEqual([{ version: 1 }, { version: 2 }]);
+    expect(db.prepare('SELECT version FROM schema_version').all()).toEqual([{ version: 1 }, { version: 2 }, { version: 3 }]);
     expect(runMigrations(db)).toEqual([]);
-    expect(db.prepare('SELECT count(*) c FROM schema_version').get()).toEqual({ c: 2 });
+    expect(db.prepare('SELECT count(*) c FROM schema_version').get()).toEqual({ c: 3 });
   });
   it('round-trips and deletes', () => {
     const repo = createDashboardRepo(openDb(':memory:'));

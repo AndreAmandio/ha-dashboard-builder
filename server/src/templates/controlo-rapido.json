@@ -1,0 +1,80 @@
+{
+  "id": "template-controlo-rapido",
+  "slug": "controlo-rapido",
+  "title": "Controlo rápido",
+  "theme": {
+    "preset": "glass-light"
+  },
+  "views": [
+    {
+      "id": "v1",
+      "title": "Controlo rápido",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "Atalhos",
+          "cards": [
+            {
+              "id": "c1",
+              "type": "button",
+              "entityId": "light.todas_luzes",
+              "name": "Todas as luzes",
+              "icon": "mdi:lightbulb-group",
+              "action": {
+                "type": "toggle"
+              }
+            },
+            {
+              "id": "c2",
+              "type": "button",
+              "entityId": "lock.porta_entrada",
+              "name": "Porta",
+              "icon": "mdi:door",
+              "action": {
+                "type": "toggle"
+              }
+            },
+            {
+              "id": "c3",
+              "type": "button",
+              "entityId": "cover.garagem",
+              "name": "Garagem",
+              "icon": "mdi:garage",
+              "action": {
+                "type": "toggle"
+              }
+            },
+            {
+              "id": "c4",
+              "type": "button",
+              "entityId": "switch.alarme",
+              "name": "Alarme",
+              "icon": "mdi:shield-home",
+              "action": {
+                "type": "toggle"
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "Estado",
+          "cards": [
+            {
+              "id": "c5",
+              "type": "entity",
+              "entityId": "sensor.consumo_energia",
+              "name": "Consumo"
+            },
+            {
+              "id": "c6",
+              "type": "entity",
+              "entityId": "sensor.temperatura_exterior",
+              "name": "Exterior"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

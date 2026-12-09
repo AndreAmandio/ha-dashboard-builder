@@ -1,0 +1,69 @@
+{
+  "id": "template-quarto",
+  "slug": "quarto",
+  "title": "Quarto",
+  "theme": {
+    "preset": "glass-dark",
+    "accent": "#8ab4f8"
+  },
+  "views": [
+    {
+      "id": "v1",
+      "title": "Quarto",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "Luzes",
+          "cards": [
+            {
+              "id": "c1",
+              "type": "light",
+              "entityId": "light.quarto_teto",
+              "name": "Teto"
+            },
+            {
+              "id": "c2",
+              "type": "light",
+              "entityId": "light.quarto_cabeceira",
+              "name": "Cabeceira"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "Ambiente",
+          "cards": [
+            {
+              "id": "c3",
+              "type": "climate",
+              "entityId": "climate.quarto",
+              "name": "Termóstato"
+            },
+            {
+              "id": "c4",
+              "type": "entity",
+              "entityId": "sensor.quarto_humidade",
+              "name": "Humidade"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "Estores",
+          "cards": [
+            {
+              "id": "c5",
+              "type": "button",
+              "entityId": "cover.quarto_estore",
+              "name": "Estore",
+              "icon": "mdi:blinds",
+              "action": {
+                "type": "toggle"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

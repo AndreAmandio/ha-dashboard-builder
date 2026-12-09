@@ -1,0 +1,68 @@
+{
+  "id": "template-sala",
+  "slug": "sala",
+  "title": "Sala",
+  "theme": {
+    "preset": "glass-dark"
+  },
+  "views": [
+    {
+      "id": "v1",
+      "title": "Sala",
+      "sections": [
+        {
+          "id": "s1",
+          "title": "Luzes",
+          "cards": [
+            {
+              "id": "c1",
+              "type": "light",
+              "entityId": "light.sala_teto",
+              "name": "Teto"
+            },
+            {
+              "id": "c2",
+              "type": "light",
+              "entityId": "light.sala_candeeiro",
+              "name": "Candeeiro"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "title": "Clima",
+          "cards": [
+            {
+              "id": "c3",
+              "type": "climate",
+              "entityId": "climate.sala",
+              "name": "Termóstato"
+            },
+            {
+              "id": "c4",
+              "type": "entity",
+              "entityId": "sensor.sala_temperatura",
+              "name": "Temperatura"
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "title": "Multimédia",
+          "cards": [
+            {
+              "id": "c5",
+              "type": "button",
+              "entityId": "media_player.sala_tv",
+              "name": "TV",
+              "icon": "mdi:television",
+              "action": {
+                "type": "toggle"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

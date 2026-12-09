@@ -45,4 +45,13 @@ describe('Dashboards', () => {
     req.flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('api/dashboards').flush([]);
   });
+
+  it('save as template posts dashboard id', () => {
+    const { f, http } = setup();
+    f.componentInstance.saveTemplate({ id: 'd1', slug: 'casa', title: 'Casa', views: [] });
+    const r = http.expectOne('api/templates');
+    expect(r.request.body).toEqual({ dashboardId: 'd1' });
+    r.flush({ name: 'casa', title: 'Casa', builtin: false });
+    expect(f.componentInstance.info()).toContain('Casa');
+  });
 });

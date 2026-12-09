@@ -24,15 +24,18 @@ import { DASHBOARD_FIELDS } from './form-config';
       @for (d of dashboards(); track d.id) {
         <li><span>{{ d.title }}</span> <small>{{ d.slug }}</small>
           <a class="edit" [routerLink]="['/editor', d.id]">Edit</a>
+          <button type="button" class="save-template" (click)="saveTemplate(d)">Guardar como template</button>
           <button type="button" class="delete" (click)="remove(d)">Delete</button></li>
       } @empty { <li class="empty">No dashboards yet</li> }
-    </ul>`,
+    </ul>
+    @if (info()) { <p class="info">{{ info() }}</p> }`,
 })
 export class Dashboards {
   private api = inject(ApiService);
   fields = DASHBOARD_FIELDS;
   dashboards = signal<Dashboard[]>([]);
   errors = signal<string[]>([]);
+  info = signal('');
   model = signal<Record<string, string>>({ title: '', slug: '' });
 
   constructor() { this.reload(); }
@@ -50,5 +53,12 @@ export class Dashboards {
 
   remove(d: Dashboard) {
     this.api.deleteDashboard(d.id).subscribe(() => this.reload());
+  }
+
+  saveTemplate(d: Dashboard) {
+    this.api.saveAsTemplate(d.id).subscribe({
+      next: t => this.info.set(`Template "${t.title}" guardado`),
+      error: (e: HttpErrorResponse) => this.errors.set([e.error?.error ?? e.message]),
+    });
   }
 }
