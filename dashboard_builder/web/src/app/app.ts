@@ -4,6 +4,8 @@ import { RouterOutlet } from '@angular/router';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet],
-  template: `<h1>HA Dashboard Builder</h1><router-outlet />`,
+  template: `
+    <header class="app-header"><span class="logo" aria-hidden="true">✨</span><h1>HA Dashboard Builder</h1></header>
+    <router-outlet />`,
 })
 export class App {}
