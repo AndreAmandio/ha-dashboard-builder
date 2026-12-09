@@ -1,0 +1,52 @@
+import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { ApiService, type Dashboard } from '../core/api.service';
+import { DASHBOARD_FIELDS } from './form-config';
+
+@Component({
+  selector: 'app-dashboards',
+  imports: [FormsModule],
+  template: `
+    <form (ngSubmit)="create()">
+      @for (f of fields; track f.key) {
+        <label>{{ f.label }}
+          <input [name]="f.key" [placeholder]="f.placeholder ?? ''" [ngModel]="model()[f.key]" (ngModelChange)="set(f.key, $event)" />
+        </label>
+      }
+      @if (errors().length) {
+        <ul class="errors">@for (e of errors(); track $index) { <li>{{ e }}</li> }</ul>
+      }
+      <button type="submit">Create</button>
+    </form>
+    <ul class="dashboards">
+      @for (d of dashboards(); track d.id) {
+        <li><span>{{ d.title }}</span> <small>{{ d.slug }}</small>
+          <button type="button" class="delete" (click)="remove(d)">Delete</button></li>
+      } @empty { <li class="empty">No dashboards yet</li> }
+    </ul>`,
+})
+export class Dashboards {
+  private api = inject(ApiService);
+  fields = DASHBOARD_FIELDS;
+  dashboards = signal<Dashboard[]>([]);
+  errors = signal<string[]>([]);
+  model = signal<Record<string, string>>({ title: '', slug: '' });
+
+  constructor() { this.reload(); }
+
+  set(key: string, value: string) { this.model.update(m => ({ ...m, [key]: value })); }
+  reload() { this.api.dashboards().subscribe(d => this.dashboards.set(d)); }
+
+  create() {
+    const { title, slug } = this.model();
+    this.api.createDashboard({ title, slug }).subscribe({
+      next: () => { this.errors.set([]); this.model.set({ title: '', slug: '' }); this.reload(); },
+      error: (e: HttpErrorResponse) => this.errors.set(e.error?.errors ?? [e.error?.error ?? e.message]),
+    });
+  }
+
+  remove(d: Dashboard) {
+    this.api.deleteDashboard(d.id).subscribe(() => this.reload());
+  }
+}
