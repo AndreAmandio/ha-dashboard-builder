@@ -90,14 +90,14 @@ describe('Editor', () => {
     click('.confirm-yes');
     http.expectOne(r => r.method === 'PUT' && r.url === 'api/dashboards/d1').flush(dash());
     http.expectOne('api/dashboards/d1/publish').flush({ backupId: 1 });
-    f.detectChanges(); expect(el.querySelector('.status')!.textContent).toContain('Published');
+    f.detectChanges(); expect(el.querySelector('.status')!.textContent).toContain('Publicado');
   });
   it('cancel does not publish', () => {
     const { http, click, el } = setup();
     click('.publish'); click('.confirm-no');
     expect(el.querySelector('.confirm')).toBeNull(); http.expectNone(() => true);
   });
-  for (const [status, text] of [[409, 'not managed'], [503, 'offline']] as const) {
+  for (const [status, text] of [[409, 'não é gerido'], [503, 'offline']] as const) {
     it(`publish ${status} shows error`, () => {
       const { http, click, el, f } = setup();
       click('.publish'); click('.confirm-yes');

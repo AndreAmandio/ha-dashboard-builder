@@ -26,18 +26,18 @@ const mapView = (d: DashboardModel, vid: string, f: (v: View) => View): Dashboar
 const mapSection = (d: DashboardModel, vid: string, sid: string, f: (s: Section) => Section): DashboardModel =>
   mapView(d, vid, v => ({ ...v, sections: v.sections.map(s => (s.id === sid ? f(s) : s)) }));
 
-export const addView = (d: DashboardModel, title = 'New view'): DashboardModel => ({ ...d, views: [...d.views, { id: newId('view'), title, sections: [] }] });
+export const addView = (d: DashboardModel, title = 'Nova vista'): DashboardModel => ({ ...d, views: [...d.views, { id: newId('view'), title, sections: [] }] });
 export const renameView = (d: DashboardModel, vid: string, title: string) => mapView(d, vid, v => ({ ...v, title }));
 export const moveView = (d: DashboardModel, from: number, to: number): DashboardModel => ({ ...d, views: moveItem(d.views, from, to) });
 export const deleteView = (d: DashboardModel, vid: string): DashboardModel => ({ ...d, views: d.views.filter(v => v.id !== vid) });
 
-export const addSection = (d: DashboardModel, vid: string, title = 'New section') => mapView(d, vid, v => ({ ...v, sections: [...v.sections, { id: newId('sec'), title, cards: [] }] }));
+export const addSection = (d: DashboardModel, vid: string, title = 'Nova secção') => mapView(d, vid, v => ({ ...v, sections: [...v.sections, { id: newId('sec'), title, cards: [] }] }));
 export const updateSection = (d: DashboardModel, vid: string, sid: string, patch: Partial<Omit<Section, 'id' | 'cards'>>) => mapSection(d, vid, sid, s => ({ ...s, ...patch }));
 export const moveSection = (d: DashboardModel, vid: string, from: number, to: number) => mapView(d, vid, v => ({ ...v, sections: moveItem(v.sections, from, to) }));
 export const deleteSection = (d: DashboardModel, vid: string, sid: string) => mapView(d, vid, v => ({ ...v, sections: v.sections.filter(s => s.id !== sid) }));
 
 export const newCard = (type: CardType = 'entity', entityId?: string): Card =>
-  type === 'raw' ? { id: newId('card'), type, raw: { type: 'markdown', content: 'Hello' } }
+  type === 'raw' ? { id: newId('card'), type, raw: { type: 'markdown', content: 'Olá' } }
     : { id: newId('card'), type, ...(entityId ? { entityId } : {}) };
 export const addCard = (d: DashboardModel, vid: string, sid: string, card: Card) => mapSection(d, vid, sid, s => ({ ...s, cards: [...s.cards, card] }));
 export const updateCard = (d: DashboardModel, vid: string, sid: string, cid: string, patch: Partial<Card>) =>
