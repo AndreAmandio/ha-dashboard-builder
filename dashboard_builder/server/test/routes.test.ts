@@ -27,4 +27,16 @@ describe('dashboard REST', () => {
     expect((await a.inject({ method: 'DELETE', url: `/api/dashboards/${id}` })).statusCode).toBe(204);
     expect((await a.inject(`/api/dashboards/${id}`)).statusCode).toBe(404);
   });
+  it('duplicate slug returns 409', async () => {
+    const a = app();
+    const first = await a.inject({ method: 'POST', url: '/api/dashboards', payload: { slug: 'casa', title: 'Casa' } });
+    expect(first.statusCode).toBe(201);
+    const dup = await a.inject({ method: 'POST', url: '/api/dashboards', payload: { slug: 'casa', title: 'Outra' } });
+    expect(dup.statusCode).toBe(409);
+    expect(dup.json().errors.length).toBeGreaterThan(0);
+    const other = await a.inject({ method: 'POST', url: '/api/dashboards', payload: { slug: 'sala', title: 'Sala' } });
+    const put = await a.inject({ method: 'PUT', url: `/api/dashboards/${other.json().id}`, payload: { slug: 'casa', title: 'Sala', views: [] } });
+    expect(put.statusCode).toBe(409);
+    expect(put.json().errors.length).toBeGreaterThan(0);
+  });
 });

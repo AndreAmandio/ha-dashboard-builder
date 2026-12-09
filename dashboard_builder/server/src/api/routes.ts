@@ -51,7 +51,12 @@ export function registerRoutes(app: FastifyInstance, ha: Pick<HaClient, 'getEnti
   const save = (d: Dashboard, reply: any) => {
     const v = validateDashboard(d);
     if (!v.ok) return reply.code(400).send({ errors: v.errors });
-    repo.save(d);
+    const clash = repo.list().find(x => x.slug === d.slug && x.id !== d.id);
+    if (clash) return reply.code(409).send({ errors: [`slug "${d.slug}" already in use`] });
+    try { repo.save(d); } catch (e: any) {
+      if (e?.code === 'SQLITE_CONSTRAINT_UNIQUE') return reply.code(409).send({ errors: [`slug "${d.slug}" already in use`] });
+      throw e;
+    }
     return d;
   };
   app.get('/api/dashboards', async () => repo.list());

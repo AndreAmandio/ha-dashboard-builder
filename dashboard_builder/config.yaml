@@ -2,7 +2,7 @@ name: HA Dashboard Builder
 version: "0.1.0"
 slug: ha_dashboard_builder
 description: Visual dashboard builder for Home Assistant
-arch: [aarch64, amd64, armv7]
+arch: [aarch64, amd64]
 init: false
 ingress: true
 ingress_port: 8099
