@@ -1,0 +1,36 @@
+{
+  "title": "Casa Mobile",
+  "views": [
+    {
+      "title": "Home", "path": "home", "type": "sections",
+      "sections": [
+        { "type": "grid", "cards": [
+          { "type": "heading", "heading": "Living Room" },
+          { "type": "custom:mushroom-light-card", "entity": "light.living", "name": "Main", "icon": "mdi:ceiling-light", "show_brightness_control": true,
+            "card_mod": { "style": "ha-card {\n  background: rgba(20,20,30,0.45);\n  backdrop-filter: blur(16px);\n  -webkit-backdrop-filter: blur(16px);\n  border-radius: 20px;\n  border: 1px solid rgba(255,255,255,0.12);\n  color: #fff;\n}" } },
+          { "type": "custom:mushroom-entity-card", "entity": "switch.tv", "name": "TV", "icon": "mdi:television",
+            "tap_action": { "action": "call-service", "service": "switch.toggle", "service_data": { "entity_id": "switch.tv" } },
+            "card_mod": { "style": "ha-card { border-radius: 20px; }" } },
+          { "type": "custom:mushroom-climate-card", "entity": "climate.living", "name": "AC",
+            "card_mod": { "style": "ha-card { color: #fff; }" } },
+          { "type": "custom:weather-radar-card", "location": { "lat": 41.1, "lon": -8.6 }, "zoom": 7, "card_mod": { "style": "ha-card { opacity: .9; }" } }
+        ] },
+        { "type": "grid", "cards": [
+          { "type": "heading", "heading": "Gate" },
+          { "type": "custom:mushroom-entity-card", "entity": "cover.gate", "name": "Gate", "tap_action": { "action": "navigate", "navigation_path": "/lovelace/security" } },
+          { "type": "custom:mushroom-chips-card", "chips": [ { "type": "entity", "entity": "sensor.temp" } ], "card_mod": { "style": "ha-card { background: none; }" } },
+          { "type": "markdown", "content": "Welcome **home**" }
+        ] }
+      ]
+    },
+    {
+      "title": "Security", "path": "security", "type": "sections",
+      "sections": [
+        { "type": "grid", "cards": [
+          { "type": "heading", "heading": "Cameras" },
+          { "type": "picture-entity", "entity": "camera.front", "show_state": false }
+        ] }
+      ]
+    }
+  ]
+}
