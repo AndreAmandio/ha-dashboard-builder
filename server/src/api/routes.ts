@@ -48,7 +48,7 @@ export function registerRoutes(app: FastifyInstance, ha: Pick<HaClient, 'getEnti
   app.post<{ Body: Dashboard }>('/api/dashboards', async (req, reply) => {
     const body = req.body;
     if (!body || typeof body !== 'object') return reply.code(400).send({ errors: ['dashboard must be an object'] });
-    const d = { views: [], ...body, id: body.id || randomUUID() } as Dashboard;
+    const d = { ...body, views: body.views ?? [], id: body.id || randomUUID() } as Dashboard;
     if (repo.get(d.id)) return reply.code(409).send({ error: 'dashboard exists' });
     const r = save(d, reply);
     if (r === d) reply.code(201);
